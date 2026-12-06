@@ -1,0 +1,33 @@
+module top_module( 
+    input [399:0] a, b,
+    input cin,
+    output cout,
+    output [399:0] sum );
+    wire [99:0] carry_chain;
+
+    genvar i;
+    generate
+        for (i = 0; i < 100; i = i + 1) begin : bcd_adder_chain
+            if (i == 0) begin
+                bcd_fadd u_bcd_fadd (
+                    .a    (a[3:0]),
+                    .b    (b[3:0]),
+                    .cin  (cin),
+                    .cout (carry_chain[0]),
+                    .sum  (sum[3:0])
+                );
+            end else begin
+                bcd_fadd u_bcd_fadd (
+                    .a    (a[4*i +: 4]),
+                    .b    (b[4*i +: 4]),
+                    .cin  (carry_chain[i-1]),
+                    .cout (carry_chain[i]),
+                    .sum  (sum[4*i +: 4])
+                );
+            end
+        end
+    endgenerate
+
+    assign cout = carry_chain[99];
+
+endmodule
